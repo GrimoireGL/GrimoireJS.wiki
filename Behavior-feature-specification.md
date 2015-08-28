@@ -1,4 +1,4 @@
-# Component feature specification
+# Behavior feature specification
 
 ## Overview
 In jthree v2, there is no such a specification to manage behavior of objects efficiently. Although jQuery's API is very easy to operate any objects or configuration in GOML , these codes can be spread and fragmentation.
