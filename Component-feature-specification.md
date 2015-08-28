@@ -18,7 +18,7 @@ This registering phase will be proceed in plugin registering phase, or behavior 
 This is design for behavior interface that describes how the behavior will perform. This interface can be implemented by writing class code or writing object simply.
 
 ```Typescript
-interface GomlComponentDeclarationBody
+interface GomlBehaviorDeclarationBody
 {
 	/**
 	 * The number of order for execution.
