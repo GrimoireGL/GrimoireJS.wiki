@@ -87,3 +87,27 @@ There is several built-in attribute in behavior tag.
 |:-:|:-:|
 |name| **This attribute must be specified.** This attribute should be specified with the name matches the name used in j3.defineBehavior|
 |enabled|Default value of this attribute is true. If this attribute is false, jThree will not call update method when application is running.|
+
+### Contraction with behavior tag and behavior methods.
+
+Each behavior methods(update,start,awake ... etc) can access to attributes specified in behavior tag.
+There is 2 ways to use attribute.
+
+#### 1. Using default attribute
+
+You can access to attribute with just specifying your own attribute in behavior tag.
+This is simple example.
+
+```xml
+<any-tag>
+   <behaviors>
+      <behavior name="BEHAVIOR NAME" test="This is test string"/>
+   <behaviors>
+</any-tag>
+```
+
+The "test" attribute can be accessed in behavior methods with "this.test".
+This simple attribute accessing system is called default attribute.
+Any default attribute will be passed as string type. If you want to specify rotation value to attribute, you should consider to use dynamic attribute(second way).
+
+#### 2. Using dynamic attribute
