@@ -76,7 +76,14 @@ if the behavior are registered as object, it will be copied to use.
 ```xml
 <any-tag>
    <behaviors>
-      <behavior-name prop-name-1="SOME" prop-name-2="SOME"/>
+      <behavior name="BEHAVIOR NAME" prop-name-1="SOME" prop-name-2="SOME"/>
    <behaviors>
 </any-tag>
 ```
+
+There is several built-in attribute in behavior tag.
+
+|Tag name|Description|
+|:-:|:-:|
+|name| **This attribute must be specified.** This attribute should be specified with the name matches the name used in j3.defineBehavior|
+|enabled|Default value of this attribute is true. If this attribute is false, jThree will not call update method when application is running.|
