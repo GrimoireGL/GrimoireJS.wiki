@@ -1,5 +1,7 @@
 # deferred rendering in jThree
 
+** This specification is working in progress**
+
 In this version of jThree, light pre-pass rendering method is used for shading. It is modern technique for renderer.
 This article is brief summary to describe this technique.
 
@@ -51,3 +53,96 @@ In this step, jThree generates 2 of lighting buffer.
 In this step, the 2 of lighting buffer is used as input texture.
 And each material can calculate specific shading.
 
+## Render stage class specification
+
+Each render stage class extends RenderStageBase. This chapter describes how RenderStageBase should be extended.
+This is interfaces should be overridden.
+```typescript
+class RenderStageBase extends JThreeObject {
+	constructor(renderer: RendererBase) {
+		super();
+		this.renderer = renderer;
+	}
+
+	/**
+	 * This method will be called before process render in each pass
+	 */
+	public preBeginStage(scene: Scene, passCount: number, texs: ResolvedChainInfo) {
+
+	}
+	/**
+	 * This method will be called after process render in each pass.
+	 */
+	public postEndStage(scene: Scene, passCount: number, texs: ResolvedChainInfo) {
+
+	}
+
+	public render(scene: Scene, object: SceneObject, passCount: number, texs: ResolvedChainInfo) {
+
+	}
+
+	public needRender(scene: Scene, object: SceneObject, passCount: number): boolean {
+		return false;
+	}
+
+	public getPassCount(scene: Scene) {
+		return 1;
+	}
+
+	public get TargetGeometry(): string {
+		return "scene";
+	}
+
+	public applyStageConfig() {
+		//cull enabled/disabled
+		this.applyStageConfigToGLFeature(this.RenderStageConfig.cullFace, GLFeature.CullFace, true);
+		this.applyStageConfigToGLFeature(this.RenderStageConfig.depthTest, GLFeature.DepthTest, true);
+		//cull face direction
+		if (!this.RenderStageConfig.cullFront) {
+			this.GLContext.CullFace(GLCullMode.Front);
+		} else {
+			this.GLContext.CullFace(GLCullMode.Back);
+		}
+		this.resetActiveTextures();
+	}
+
+	public get RenderStageConfig(): RenderStageConfig {
+		return {
+			cullFace: true,
+			cullFront: false,
+			depthTest: true
+		};
+	}
+}
+```
+
+Any class extends RenderStageBase should override these 3 of properties below.
+
+### RenderStageConfig getter
+
+```typescript
+	public get RenderStageConfig(): RenderStageConfig {
+		return {
+			cullFace: true,
+			cullFront: false,
+			depthTest: true
+		};
+	}
+```
+
+This is configuration that implies how RenderStage should be drawed.
+In this configuration, you can specify these configs below.
+
+* Culling configuration
+* Depth test configuration
+* Blend configuration
+
+### TargetGeometry getter
+
+This getter should return the value being type of string. These 3 pattern is valid for this getter.
+
+|name|description|
+|:-:|:-:|
+|scene|Default value. This means the geometry passed into RenderStage will be all geometry in scene.|
+|quad|This means the geometry passed into RenderStage will be just a quad geometry. This is intended to use in post effect|
+|cube|This means the geometry passed into RenderStage will be just a cube geometry. This is intended to use in SkyBox|
