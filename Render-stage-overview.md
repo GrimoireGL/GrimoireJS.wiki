@@ -41,6 +41,25 @@ NOTE:
 * Normal X and Normal Y is compressed.
 * Normal and Depth is stored in view-space value.
 
+### G-buffer -1 (Primary G buffer)
+
+Primary G buffer contains the elements below.
+
+* Normal
+* Depth
+* Specular coefficient
+
+Therefore, these input variable are needed as uniform variable.
+
+* matrix Model-View-Projection
+* matrix View
+* matrix inverted projection
+* float specular coefficient
+
+Attribute varibales
+* position
+* normal
+
 ### Lighting
 
 In this step, jThree generates 2 of lighting buffer.
