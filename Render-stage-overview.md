@@ -79,6 +79,13 @@ In this step, jThree generates 2 of lighting buffer.
 * Diffuse lighting buffer  8bit Uint RGB
 * Specular lighting buffer 8bit Uint RGB
 
+![](https://i.gyazo.com/500b50cc68c96906535645b73c1ddaba.png)
+
+All light parameter is passed by texture. It means all of light parameter is transformed into texture dynamically.
+This is light parameter texture structure.
+
+![](https://i.gyazo.com/47f477322505d33bfb6c79073735bfd8.png)
+
 ### Forward shading
 
 In this step, the 2 of lighting buffer is used as input texture.
