@@ -31,6 +31,8 @@ Main rendering step consists of 3 steps.
 * Lighting
 * Forward shading
 
+![](https://i.gyazo.com/5f036fd43ae260a072fa4d2a6c3244dd.png)
+
 ### G-buffer generation
 
 This step is used for generating G-buffer that is used in lighting step.
@@ -66,11 +68,15 @@ Attribute varibales
 * position
 * normal
 
+#### G-buffer-2 and G-buffer-3
+
+These buffer is very simple to write. You can see actual code.
+
 ### Lighting
 
 In this step, jThree generates 2 of lighting buffer.
 
-* Diffuse lighting buffer  8bit Uint RGBA
+* Diffuse lighting buffer  8bit Uint RGB
 * Specular lighting buffer 8bit Uint RGB
 
 ### Forward shading
