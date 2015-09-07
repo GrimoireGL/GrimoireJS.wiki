@@ -43,13 +43,21 @@ NOTE:
 * Normal X and Normal Y is compressed.
 * Normal and Depth is stored in view-space value.
 
+This is texture ids to be used for managng textures.
+
+|Texture name|texture id|
+|:-:|:-:|
+|G buffer -1|gbuffer.primary|
+|G buffer -2|gbuffer.secoundary|
+|G buffer -3|gbuffer.third|
+
 ![](https://i.gyazo.com/c92e5cc073955c60908276cc1ecf9fd1.png)
 
 * Upper left -> G-buffer 3
 * Lower left -> G-buffer 1
 * Lower right -> G-buffer 2
 
-### G-buffer -1 (Primary G buffer)
+### G-buffer -1 (Primary G buffer) 
 
 Primary G buffer contains the elements below.
 
