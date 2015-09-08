@@ -32,6 +32,7 @@ Main rendering step consists of 3 steps.
 * Forward shading
 
 ![](https://i.gyazo.com/5f036fd43ae260a072fa4d2a6c3244dd.png)
+![](https://i.gyazo.com/ce83f980e8deec750bf49bf9dad91135.png)
 
 ### G-buffer generation
 
