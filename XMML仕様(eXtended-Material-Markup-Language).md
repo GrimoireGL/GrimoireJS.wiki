@@ -1,0 +1,76 @@
+# 概要
+WebGLなどOpenGL系に置いて材質を記述するための最低要件はGLSLを書くことであるが、フラグメントシェーダーと頂点シェーダが分割されていたり、マルチパスの場合さらに大量のシェーダーがファイルとして分割されやすく管理が煩雑化しやすい実情がある。
+近年では、特にローカル実行環境では動的にCg言語をコンパイルするなどにより、より高レベルな言語からのシェーダーコードの生成が可能で、これにより効率的なマテリアルの管理が可能である。
+XMMLは拡張可能な、特にWebGLにおけるマテリアルをより汎用性高く効率的に管理するためのファイルフォーマットである。その目的は以下の通りである。
+
+* 多重に同様のことを記述することを繰り返すことなく、フラグメントシェーダーと頂点シェーダを結合して記述できること。
+* 基本的なレンダリングの設定も記述できること。(カリング設定、深度テスト設定、描画優先順序など)
+* GLSLにおける変数とJavascriptの変数を二度手間になることなくバインドできること
+
+# 仕様
+
+## GLSLシェーダーのパース
+XMMLはXML仕様に基づくマークアップ言語であるが、その一部に含む拡張されたGLSLコードに関して以下に記す。
+
+XMMLにおけるGLSLシェーダーは以下のようにして結合して記述される。
+
+```glsl
+        //@import jthree.builtin.vertex
+
+        attribute vec3 position;
+        attribute vec3 normal;
+        attribute vec2 uv;
+
+        varying vec3 vNormal;
+        varying  vec2 vUv;
+        varying vec4 vPosition;
+
+        uniform vec4 diffuse;
+        uniform vec4 specular;
+        uniform vec4 ambient;
+        uniform vec3 ambientCoefficient;
+        uniform mat4 matMVP;
+        uniform mat4 matMV;
+        uniform mat4 matV;
+        uniform int textureUsed;
+        uniform sampler2D texture;
+        uniform sampler2D dlight;
+        uniform sampler2D slight;
+
+        vec2 calcLightUV(vec4 projectionSpacePos)
+        {
+           return (projectionSpacePos.xy/projectionSpacePos.w+vec2(1,1))/2.;
+        }
+
+        //@vertonly
+        void main(void)
+        {
+          BasicVertexTransformOutput out =  basicVertexTransform(position,normal,uv,matMVP,matMV);
+          gl_Position = vPosition = out.position;
+          vNormal = out.normal;
+          vUv = out.normal;
+        }
+
+        //@fragonly
+        void main(void)
+        {
+          vec2 adjuv=vUv;
+          gl_FragColor=vec4(0,0,0,1);
+          //gl_FragColor.rgb+=ambient.rgb;
+          ////calculate light uv
+          vec2 lightUV=calcLightUV(vPosition);
+          gl_FragColor.rgb+=texture2D(dlight,lightUV).rgb+texture2D(slight,lightUV).rgb;
+          gl_FragColor.rgb +=ambient.rgb;
+        }
+```
+
+以上のコードから以下のようにしてフラグメントシェーダーのコード及び頂点シェーダのコードを得る。
+
+### 頂点シェーダ
+1. `//@fragonly`に続くブロックを削除する
+2. `//@import`により登録されたシェーダーを挿入する
+
+### フラグメントシェーダー
+1. `//@vertonly`に続くブロックを削除する
+2. `//@import`により登録されたシェーダーを挿入する
+3. attribute変数を削除する
