@@ -104,7 +104,7 @@ XMML自体はXMLフォーマットに則った仕様であり、上記のシェ�
     <attribute-register>
       <register name="jthree.basic.geometry"/>
     </attribute-register>
-    <shader>
+    <passes>
       <pass>
         <blend src="1" dest="1"/>
         <depth enabled="false"/>
@@ -162,7 +162,7 @@ XMML自体はXMLフォーマットに則った仕様であり、上記のシェ�
           ]]>
         </glsl>
       </pass>
-    </shader>
+    </passes>
   </material>
 ```
 
