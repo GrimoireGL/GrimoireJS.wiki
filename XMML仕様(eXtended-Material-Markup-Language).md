@@ -108,7 +108,7 @@ XMML自体はXMLフォーマットに則った仕様であり、上記のシェ�
       <pass>
         <blend src="1" dest="1"/>
         <depth enabled="false"/>
-        <cull enabled="true" orientation="ccw"/>
+        <cull mode="ccw"/>
         <glsl>
           <![CDATA[
           //@import jthree.builtin.vertex
