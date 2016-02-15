@@ -15,7 +15,7 @@ XMMLはXML仕様に基づくマークアップ言語であるが、その一部�
 XMMLにおけるGLSLシェーダーは以下のようにして結合して記述される。
 
 ```glsl
-        //@import jthree.builtin.vertex
+        @import jthree.builtin.vertex
 
         attribute vec3 position;
         attribute vec3 normal;
@@ -42,7 +42,7 @@ XMMLにおけるGLSLシェーダーは以下のようにして結合して記述
            return (projectionSpacePos.xy/projectionSpacePos.w+vec2(1,1))/2.;
         }
 
-        //@vertonly
+        @vert{
         void main(void)
         {
           BasicVertexTransformOutput out =  basicVertexTransform(position,normal,uv,matMVP,matMV);
@@ -50,8 +50,8 @@ XMMLにおけるGLSLシェーダーは以下のようにして結合して記述
           vNormal = out.normal;
           vUv = out.normal;
         }
-
-        //@fragonly
+}
+        @frag{
         void main(void)
         {
           vec2 adjuv=vUv;
@@ -62,31 +62,32 @@ XMMLにおけるGLSLシェーダーは以下のようにして結合して記述
           gl_FragColor.rgb+=texture2D(dlight,lightUV).rgb+texture2D(slight,lightUV).rgb;
           gl_FragColor.rgb +=ambient.rgb;
         }
+}
 ```
 
 以上のコードから以下のようにしてフラグメントシェーダーのコード及び頂点シェーダのコードを得る。
 
 ### 頂点シェーダ
-1. `//@fragonly`に続くブロックを削除する
-2. `//@import`により登録されたシェーダーを挿入する
+1. `@frag`に続くブロックを削除する
+2. `@import`により登録されたシェーダーを挿入する
 
 ### フラグメントシェーダー
-1. `//@vertonly`に続くブロックを削除する
-2. `//@import`により登録されたシェーダーを挿入する
+1. `@vert`に続くブロックを削除する
+2. `@import`により登録されたシェーダーを挿入する
 3. attribute変数を削除する
 
 また、各変更がされるとともに、シェーダー中に存在するattribute変数及びuniform変数の型及び変数名をリスト化する。
 この際、各変数には設定用のアノテーションを以下のように付加することができる。
 
 ```glsl
-//@(アノテーション名1:値,アノテーション名2:値,アノテーション名3:値....)
+@JSON形式
 uniform 変数型 変数名;
 ```
 
 もしくは
 
 ```glsl
-//@(アノテーション名1:値,アノテーション名2:値,アノテーション名3:値....)
+@JSON形式
 attribute 変数型 変数名;
 ```
 
@@ -97,21 +98,18 @@ XMML自体はXMLフォーマットに則った仕様であり、上記のシェ�
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
-  <material name="jthree.basic.phong" group="jthree.basic.forematerial" order="300">
+  <material name="builtin.phong" group="jthree.basic.forematerial" order="300">
     <uniform-register>
-      <register name="jthree.basic.matrix"/>
+      <register name="builtin.phong"/>
     </uniform-register>
-    <attribute-register>
-      <register name="jthree.basic.geometry"/>
-    </attribute-register>
     <passes>
       <pass>
-        <blend src="1" dest="1"/>
+        <blend enabled="true" src="1" dest="1"/>
         <depth enabled="false"/>
-        <cull mode="ccw"/>
+        <cull mode="FRONT" enabled="true"/>
         <glsl>
           <![CDATA[
-          //@import jthree.builtin.vertex
+          @import builtin.vertex
 
           attribute vec3 position;
           attribute vec3 normal;
@@ -123,7 +121,7 @@ XMML自体はXMLフォーマットに則った仕様であり、上記のシェ�
 
           uniform sampler2D dlight;
           uniform sampler2D slight;
-          //@(test:variable,test2:variable2)
+          @{test:"variable",test2:"variable2"}
           uniform vec3 ambientCoefficient;
 
           uniform vec4 diffuse;
@@ -139,7 +137,7 @@ XMML自体はXMLフォーマットに則った仕様であり、上記のシェ�
              return (projectionSpacePos.xy/projectionSpacePos.w+vec2(1,1))/2.;
           }
 
-          //@vertonly
+          @vert{
           void main(void)
           {
           BasicVertexTransformOutput out =  basicVertexTransform(position,normal,uv,matMVP,matMV);
@@ -147,8 +145,9 @@ XMML自体はXMLフォーマットに則った仕様であり、上記のシェ�
             vNormal = out.normal;
             vUv = out.normal;
           }
+}
 
-          //@fragonly
+          @frag{
           void main(void)
           {
             vec2 adjuv=vUv;
@@ -159,6 +158,7 @@ XMML自体はXMLフォーマットに則った仕様であり、上記のシェ�
             gl_FragColor.rgb+=texture2D(dlight,lightUV).rgb+texture2D(slight,lightUV).rgb;
             gl_FragColor.rgb +=ambient.rgb;
           }
+}
           ]]>
         </glsl>
       </pass>
