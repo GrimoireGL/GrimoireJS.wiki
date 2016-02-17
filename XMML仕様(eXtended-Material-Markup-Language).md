@@ -1,6 +1,6 @@
 # 概要
 WebGLなどOpenGL系に置いて材質を記述するための最低要件はGLSLを書くことであるが、フラグメントシェーダーと頂点シェーダが分割されていたり、マルチパスの場合さらに大量のシェーダーがファイルとして分割されやすく管理が煩雑化しやすい実情がある。
-近年では、特にローカル実行環境では動的にCg言語をコンパイルするなどにより、より高レベルな言語からのシェーダーコードの生成が可能で、これにより効率的なマテリアルの管理が可能である。
+
 XMMLは拡張可能な、特にWebGLにおけるマテリアルをより汎用性高く効率的に管理するためのファイルフォーマットである。その目的は以下の通りである。
 
 * 多重に同様のことを記述することを繰り返すことなく、フラグメントシェーダーと頂点シェーダを結合して記述できること。
@@ -50,7 +50,7 @@ XMMLにおけるGLSLシェーダーは以下のようにして結合して記述
           vNormal = out.normal;
           vUv = out.normal;
         }
-}
+      }
         @frag{
         void main(void)
         {
@@ -62,7 +62,7 @@ XMMLにおけるGLSLシェーダーは以下のようにして結合して記述
           gl_FragColor.rgb+=texture2D(dlight,lightUV).rgb+texture2D(slight,lightUV).rgb;
           gl_FragColor.rgb +=ambient.rgb;
         }
-}
+      }
 ```
 
 以上のコードから以下のようにしてフラグメントシェーダーのコード及び頂点シェーダのコードを得る。
@@ -138,27 +138,27 @@ XMML自体はXMLフォーマットに則った仕様であり、上記のシェ�
           }
 
           @vert{
-          void main(void)
-          {
-          BasicVertexTransformOutput out =  basicVertexTransform(position,normal,uv,matMVP,matMV);
-            gl_Position = vPosition = out.position;
-            vNormal = out.normal;
-            vUv = out.normal;
+            void main(void)
+            {
+            BasicVertexTransformOutput out =  basicVertexTransform(position,normal,uv,matMVP,matMV);
+              gl_Position = vPosition = out.position;
+              vNormal = out.normal;
+              vUv = out.normal;
+            }
           }
-}
 
           @frag{
-          void main(void)
-          {
-            vec2 adjuv=vUv;
-            gl_FragColor=vec4(0,0,0,1);
-            //gl_FragColor.rgb+=ambient.rgb;
-            ////calculate light uv
-            vec2 lightUV=calcLightUV(vPosition);
-            gl_FragColor.rgb+=texture2D(dlight,lightUV).rgb+texture2D(slight,lightUV).rgb;
-            gl_FragColor.rgb +=ambient.rgb;
+            void main(void)
+            {
+              vec2 adjuv=vUv;
+              gl_FragColor=vec4(0,0,0,1);
+              //gl_FragColor.rgb+=ambient.rgb;
+              ////calculate light uv
+              vec2 lightUV=calcLightUV(vPosition);
+              gl_FragColor.rgb+=texture2D(dlight,lightUV).rgb+texture2D(slight,lightUV).rgb;
+              gl_FragColor.rgb +=ambient.rgb;
+            }
           }
-}
           ]]>
         </glsl>
       </pass>
@@ -184,21 +184,65 @@ XMML内のpassを複数個内包するタグである。属性は特に持たな
 
 ### passタグ
 
-レンダリング時のパスを指定するタグである。glslタグを含むことが必要であり、かつblendタグ、cullタグ、depthタグを含むことが可能。
+レンダリング時のパスを指定するタグである。glslタグを含むことが必須であり、以下のタグを内包することができる。
 
+* cull・・・カリング設定
+* blend・・・アルファブレンディング設定
+* depth・・・深度テスト設定
+* mask・・・マスク設定
 
-### cullタグ
+それぞれの詳細は以下の通りである。
 
-内包されるpassタグ内でのカリング設定。
+#### cullタグ
+
+**属性**
 
 |属性名|説明|
 |:-:|:-:|
-|mode|カリングモードを指定することができる文字列。指定可能なリストは以下に記す.|
+|mode|カリングのモードを指定する。modeに受け付けることのできる値は以下。string|
 
-*modeに指定可能な文字列*
+**mode属性**
+mode属性には以下の値が指定できる。
 
-|値|説明|
+* NONE ・・・ カリングしない。表裏両方が描画されない。
+* FRONT ・・・表面をカリングする。つまり、裏側だけ描画される。
+* BACK　・・・裏面をカリングする。つまり、表面だけ描画される。
+* FRONT_AND_BACK ・・・裏表をカリングする。
+
+デフォルト値はBACKが指定される。
+
+#### blendタグ
+
+**属性**
+
+|属性名|説明|
 |:-:|:-:|
-|none|カリングを有効にしない。両面描画される。|
-|ccw|Counter clock wise.反時計回りの回転を裏面とみなしてカリングする。時計回りのポリゴンは描画される。|
-|cw|Clock wise. 時計回りの回転を裏面とみなしてカリングする。反時計回りのポリゴンは描画される。|
+|enabled|カリングのモードを指定する。boolean|
+|src|source側のブレンディングについて指定する。string|
+|dst|destination側のブレンディングについて指定する。string|
+
+**src及びdstに指定可能な値**
+gl.blendFuncに指定する定数名と等しい。
+ただし、ZEROは0、ONEは1と表記することも可能。
+
+#### depthタグ
+
+**属性**
+
+|属性名|説明|
+|:-:|:-:|
+|enabled|深度テストが有効かどうか指定する。boolean|
+|mode|深度テストのモードを指定する。string|
+
+**modeに指定可能な値**
+gl.depthFuncに指定可能な定数名と等しい。
+https://www.opengl.org/sdk/docs/man/docbook4/xhtml/glDepthFunc.xml
+
+#### maskタグ
+
+|属性名|説明|
+|:-:|:-:|
+|red|赤成分のマスクを設定する。boolean|
+|green|緑成分のマスクを設定する。boolean|
+|blue|青成分のマスクを設定する。boolean|
+|depth|深度成分のマスクを設定する。boolean|
